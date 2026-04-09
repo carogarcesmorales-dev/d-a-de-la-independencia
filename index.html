@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Cuándo es el Día de la Independencia de...?</title>
+    <!-- Tailwind CSS para el diseño -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons para los iconos -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .animate-shake { animation: shake 0.2s ease-in-out 0s 2; }
+        
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fade-in 0.3s ease-out forwards; }
+
+        @keyframes bounce-in {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-bounce-in { animation: bounce-in 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen p-4 md:p-8 font-sans">
+
+    <div id="app" class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- El contenido se genera con JavaScript -->
+    </div>
+
+    <script>
+        const data = [
+            { pais: "la República Dominicana", fechaNum: "27.2.", espanol: "el veintisiete de febrero" },
+            { pais: "Cuba", fechaNum: "20.5.", espanol: "el veinte de mayo" },
+            { pais: "México", fechaNum: "16.9.", espanol: "el dieciséis de septiembre" },
+            { pais: "Honduras", fechaNum: "15.9.", espanol: "el quince de septiembre" },
+            { pais: "Nicaragua", fechaNum: "15.9.", espanol: "el quince de septiembre" },
+            { pais: "Panamá", fechaNum: "28.11.", espanol: "el veintiocho de noviembre" },
+            { pais: "Colombia", fechaNum: "20.7.", espanol: "el veinte de julio" },
+            { pais: "Argentina", fechaNum: "9.7.", espanol: "el nueve de julio" },
+            { pais: "Bolivia", fechaNum: "6.8.", espanol: "el seis de agosto" },
+            { pais: "Ecuador", fechaNum: "10.8.", espanol: "el diez de agosto" }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        let showHelp = false;
+
+        function render() {
+            const app = document.getElementById('app');
+            const currentItem = data[currentIndex];
+            const isLast = currentIndex === data.length;
+
+            if (isLast) {
+                app.innerHTML = `
+                    <div class="bg-indigo-600 p-6 text-white text-center">
+                        <h1 class="text-2xl font-bold">¡Reto completado!</h1>
+                    </div>
+                    <div class="p-8 text-center space-y-6 animate-bounce-in">
+                        <div class="inline-block p-6 bg-yellow-100 rounded-full">
+                            <i data-lucide="trophy" class="w-16 h-16 text-yellow-600"></i>
+                        </div>
+                        <div class="space-y-2">
+                            <h2 class="text-3xl font-black text-slate-800">¡Excelente!</h2>
+                            <p class="text-slate-600">Has practicado todas las fechas de independencia.</p>
+                        </div>
+                        <div class="bg-indigo-50 p-4 rounded-xl">
+                            <p class="text-indigo-800 font-bold text-xl">${score} / ${data.length} aciertos</p>
+                        </div>
+                        <button onclick="restart()" class="flex items-center gap-2 mx-auto px-8 py-3 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-all shadow-lg">
+                            <i data-lucide="refresh-cw" class="w-5 h-5"></i> Intentar de nuevo
+                        </button>
+                    </div>
+                `;
+            } else {
+                app.innerHTML = `
+                    <div class="bg-indigo-600 p-6 text-white text-center">
+                        <h1 class="text-2xl font-bold mb-2">¿Cuándo es el Día de la Independencia de...?</h1>
+                        <p class="text-indigo-100 italic">Escribe la fecha completa en español</p>
+                    </div>
+                    <div class="p-8 space-y-6">
+                        <div class="flex justify-between items-center text-sm text-slate-500 font-medium">
+                            <span>Pregunta ${currentIndex + 1} de ${data.length}</span>
+                            <span>Aciertos: ${score}</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                            <div class="bg-indigo-500 h-full transition-all duration-500" style="width: ${((currentIndex + 1) / data.length) * 100}%"></div>
+                        </div>
+
+                        <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 text-center space-y-4">
+                            <h2 class="text-indigo-600 font-bold text-xl uppercase tracking-wider">${currentItem.pais}</h2>
+                            <span class="text-6xl font-black text-slate-800 block">${currentItem.fechaNum}</span>
+                        </div>
+
+                        <form id="quiz-form" class="space-y-4">
+                            <div class="relative">
+                                <input type="text" id="user-input" autocomplete="off" placeholder="Ej: el cinco de mayo" 
+                                    class="w-full p-4 pr-12 text-lg border-2 rounded-xl outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 transition-all">
+                                <div id="feedback-icon" class="absolute right-4 top-1/2 -translate-y-1/2 hidden"></div>
+                            </div>
+                            <div class="flex gap-3">
+                                <button type="submit" class="flex-1 bg-indigo-600 text-white py-4 rounded-xl font-bold hover:bg-indigo-700 active:scale-95 transition-all shadow-lg flex items-center justify-center gap-2">
+                                    Comprobar <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                                </button>
+                                <button type="button" onclick="toggleHelp()" class="p-4 border-2 border-slate-200 text-slate-500 rounded-xl hover:bg-slate-50 transition-all">
+                                    <i data-lucide="help-circle" class="w-6 h-6"></i>
+                                </button>
+                            </div>
+                        </form>
+
+                        <div id="wrong-msg" class="hidden text-center p-3 bg-red-100 text-red-700 rounded-lg text-sm font-medium animate-fade-in">
+                            ¡Casi! Inténtalo de nuevo. Formato: <strong>el [número] de [mes]</strong>.
+                        </div>
+
+                        <div id="help-box" class="${showHelp ? '' : 'hidden'} p-4 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-sm animate-fade-in">
+                            <p class="font-bold mb-1 italic">Estructura de la fecha:</p>
+                            <p>En español: <strong>el</strong> + número + <strong>de</strong> + mes.</p>
+                            <p class="mt-2 opacity-80">Ej: 1.1. = el primero de enero</p>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('quiz-form').addEventListener('submit', handleCheck);
+                document.getElementById('user-input').focus();
+            }
+            lucide.createIcons();
+        }
+
+        function handleCheck(e) {
+            e.preventDefault();
+            const input = document.getElementById('user-input');
+            const icon = document.getElementById('feedback-icon');
+            const wrongMsg = document.getElementById('wrong-msg');
+            const currentItem = data[currentIndex];
+            
+            const normalizedInput = input.value.trim().toLowerCase().replace(/\s+/g, ' ');
+            const normalizedAnswer = currentItem.espanol.toLowerCase();
+
+            if (normalizedInput === normalizedAnswer) {
+                score++;
+                input.classList.add('border-green-500', 'bg-green-50', 'text-green-700');
+                icon.innerHTML = '<i data-lucide="check-circle-2" class="text-green-500 w-6 h-6"></i>';
+                icon.classList.remove('hidden');
+                lucide.createIcons();
+                
+                setTimeout(() => {
+                    currentIndex++;
+                    render();
+                }, 1500);
+            } else {
+                input.classList.add('border-red-500', 'bg-red-50', 'animate-shake');
+                wrongMsg.classList.remove('hidden');
+                setTimeout(() => {
+                    input.classList.remove('animate-shake');
+                }, 500);
+            }
+        }
+
+        function toggleHelp() {
+            showHelp = !showHelp;
+            render();
+        }
+
+        function restart() {
+            currentIndex = 0;
+            score = 0;
+            showHelp = false;
+            render();
+        }
+
+        window.onload = render;
+    </script>
+</body>
+</html>
